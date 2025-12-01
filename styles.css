@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700;800;900&display=swap');
+
 * {
     margin: 0;
     padding: 0;
@@ -26,6 +28,10 @@ body {
     overflow-x: hidden;
     width: 100%;
     position: relative;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Rubik', sans-serif;
 }
 
 .container {
@@ -97,13 +103,34 @@ section {
     color: var(--white);
     font-weight: 400;
     font-size: 0.95rem;
-    transition: var(--transition);
     opacity: 0.9;
+    position: relative;
+    display: inline-block;
+    perspective: 1000px;
+    transition: opacity 0.3s ease;
 }
 
 .nav-menu a:hover {
     opacity: 1;
-    color: var(--white);
+    animation: flipText 0.6s ease;
+}
+
+@keyframes flipText {
+    0% {
+        transform: rotateX(0deg);
+    }
+    50% {
+        transform: rotateX(90deg);
+    }
+    100% {
+        transform: rotateX(0deg);
+    }
+}
+
+@media (max-width: 768px) {
+    .nav-menu a:hover {
+        animation: none;
+    }
 }
 
 .mobile-toggle {
@@ -170,6 +197,33 @@ section {
     overflow: hidden;
 }
 
+/* Hero Slideshow */
+.hero-slideshow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+
+.hero-slide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0;
+    transition: opacity 1.5s ease-in-out;
+}
+
+.hero-slide.active {
+    opacity: 1;
+}
+
 .hero-video {
     position: absolute;
     top: 50%;
@@ -181,6 +235,7 @@ section {
     transform: translate(-50%, -50%);
     z-index: 0;
     object-fit: cover;
+    display: none;
 }
 
 .hero-overlay {
@@ -1379,88 +1434,77 @@ section {
     }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 576px) {
     .footer {
         padding: 3rem 0 2rem;
     }
 
     .footer-content {
-        display: flex;
-        flex-direction: column;
-        gap: 0;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0 !important;
         padding-bottom: 2rem;
     }
 
-    .footer-logo-column {
-        margin-bottom: 2rem;
-        text-align: center;
-        order: -1;
-    }
-
-    .footer-logo {
-        justify-content: center;
-    }
-
-    .footer-collapsible {
+    .footer-column {
         border-bottom: 1px solid rgba(255, 255, 255, 0.2);
         width: 100%;
     }
 
-    .footer-column-header {
+    .footer-column h4 {
         display: flex;
         justify-content: space-between;
         align-items: center;
         padding: 1.25rem 0;
         cursor: pointer;
         width: 100%;
-    }
-
-    .footer-column-header h4 {
         margin-bottom: 0;
         font-size: 1rem;
         font-weight: 600;
         text-align: left;
+        position: relative;
     }
 
-    .footer-toggle {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: none;
-        border: none;
-        color: var(--white);
-        cursor: pointer;
-        padding: 0;
-        width: 30px;
-        height: 30px;
-        transition: transform 0.3s ease;
-        flex-shrink: 0;
-    }
-
-    .toggle-icon {
+    .footer-column h4::after {
+        content: '+';
         font-size: 1.5rem;
         line-height: 1;
         transition: transform 0.3s ease;
         font-weight: 300;
     }
 
-    .footer-collapsible.active .toggle-icon {
+    .footer-column.active h4::after {
         transform: rotate(45deg);
     }
 
-    .footer-column-content {
+    .footer-logo-column {
+        margin-bottom: 2rem;
+        text-align: center;
+        order: -1;
+        border-bottom: none;
+    }
+
+    .footer-logo-column h4 {
+        display: none;
+    }
+
+    .footer-logo {
+        justify-content: center;
+    }
+
+    .footer-links,
+    .footer-social-links,
+    .footer-column > div:not(.footer-logo) {
         max-height: 0;
         overflow: hidden;
         transition: max-height 0.3s ease;
     }
 
-    .footer-collapsible.active .footer-column-content {
+    .footer-column.active .footer-links,
+    .footer-column.active .footer-social-links,
+    .footer-column.active > div:not(.footer-logo) {
         max-height: 500px;
         padding-bottom: 1.25rem;
-    }
-
-    .footer-column h4 {
-        margin-bottom: 0;
     }
 
     .footer-links,

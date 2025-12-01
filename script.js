@@ -35,6 +35,21 @@ if (mobileToggle && navMenu) {
     });
 }
 
+// Hero Background Slideshow
+const heroSlides = document.querySelectorAll('.hero-slide');
+if (heroSlides.length > 0) {
+    let currentSlide = 0;
+    
+    function nextSlide() {
+        heroSlides[currentSlide].classList.remove('active');
+        currentSlide = (currentSlide + 1) % heroSlides.length;
+        heroSlides[currentSlide].classList.add('active');
+    }
+    
+    // Change slide every 5 seconds
+    setInterval(nextSlide, 5000);
+}
+
 // Smooth scroll for anchor links
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function (e) {
@@ -45,7 +60,9 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
                 behavior: 'smooth',
                 block: 'start'
             });
-            navMenu.classList.remove('active');
+            if (navMenu) {
+                navMenu.classList.remove('active');
+            }
         }
     });
 });
@@ -300,45 +317,26 @@ function initGeoScrollAnimation(gridId) {
 initGeoScrollAnimation('geoGrid');
 initGeoScrollAnimation('geoGridHome');
 
-// Footer collapsible menu for mobile
-const footerToggles = document.querySelectorAll('.footer-toggle');
-
-footerToggles.forEach(toggle => {
-    toggle.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const footerColumn = toggle.closest('.footer-collapsible');
-        const isActive = footerColumn.classList.contains('active');
-        
-        // Close all other open sections
-        document.querySelectorAll('.footer-collapsible.active').forEach(col => {
-            if (col !== footerColumn) {
-                col.classList.remove('active');
-            }
-        });
-        
-        // Toggle current section
-        footerColumn.classList.toggle('active');
+// Footer collapsible menu for mobile (only on small screens)
+if (window.innerWidth <= 576) {
+    const footerColumns = document.querySelectorAll('.footer-column:not(.footer-logo-column)');
+    
+    footerColumns.forEach(column => {
+        const heading = column.querySelector('h4');
+        if (heading) {
+            heading.addEventListener('click', (e) => {
+                e.stopPropagation();
+                
+                // Close all other open sections
+                footerColumns.forEach(col => {
+                    if (col !== column) {
+                        col.classList.remove('active');
+                    }
+                });
+                
+                // Toggle current section
+                column.classList.toggle('active');
+            });
+        }
     });
-});
-
-// Also allow clicking on the header to toggle
-const footerHeaders = document.querySelectorAll('.footer-column-header');
-
-footerHeaders.forEach(header => {
-    header.addEventListener('click', (e) => {
-        if (e.target.closest('.footer-toggle')) return; // Skip if clicking the button itself
-        
-        const footerColumn = header.closest('.footer-collapsible');
-        const isActive = footerColumn.classList.contains('active');
-        
-        // Close all other open sections
-        document.querySelectorAll('.footer-collapsible.active').forEach(col => {
-            if (col !== footerColumn) {
-                col.classList.remove('active');
-            }
-        });
-        
-        // Toggle current section
-        footerColumn.classList.toggle('active');
-    });
-});
+}

@@ -313,9 +313,66 @@ function initGeoScrollAnimation(gridId) {
     });
 }
 
-// Initialize scroll animation for both grids
-initGeoScrollAnimation('geoGrid');
-initGeoScrollAnimation('geoGridHome');
+// Initialize scroll animation for both grids (only once to avoid duplicate loops)
+const allGeoGrids = ['geoGrid', 'geoGridHome'].map(id => document.getElementById(id)).filter(grid => grid);
+if (allGeoGrids.length > 0 && window.innerWidth > 768) {
+    const allGeoCards = [];
+    const cardData = new Map();
+    
+    allGeoGrids.forEach(geoGrid => {
+        const cards = geoGrid.querySelectorAll('.geo-card');
+        cards.forEach((card, index) => {
+            allGeoCards.push(card);
+            cardData.set(card, {
+                currentY: 0,
+                velocityY: 0,
+                currentX: 0,
+                direction: index % 2 === 0 ? 1 : -1
+            });
+        });
+    });
+    
+    let lastScrollY = window.scrollY;
+    let scrollVelocity = 0;
+    let animationId;
+    
+    function animate() {
+        allGeoCards.forEach(card => {
+            const data = cardData.get(card);
+            scrollVelocity *= 0.92;
+            data.velocityY += scrollVelocity * data.direction * 0.08;
+            data.velocityY *= 0.88;
+            data.currentY += data.velocityY;
+            const springForce = -data.currentY * 0.03;
+            data.velocityY += springForce;
+            const maxMove = 25;
+            if (Math.abs(data.currentY) > maxMove) {
+                data.currentY = Math.sign(data.currentY) * maxMove;
+                data.velocityY *= 0.5;
+            }
+            card.style.transform = `translate(${data.currentX}px, ${data.currentY}px)`;
+        });
+        animationId = requestAnimationFrame(animate);
+    }
+    
+    function updateScrollVelocity() {
+        const currentScrollY = window.scrollY;
+        scrollVelocity = currentScrollY - lastScrollY;
+        lastScrollY = currentScrollY;
+    }
+    
+    window.addEventListener('scroll', updateScrollVelocity, { passive: true });
+    animate();
+    
+    window.addEventListener('resize', () => {
+        if (window.innerWidth <= 768 && animationId) {
+            cancelAnimationFrame(animationId);
+            allGeoCards.forEach(card => {
+                card.style.transform = 'translate(0, 0)';
+            });
+        }
+    });
+}
 
 // Footer collapsible menu for mobile (only on small screens)
 if (window.innerWidth <= 576) {
